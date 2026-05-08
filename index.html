@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>在线学习打卡</title>
+  <style>
+    :root {
+      --primary: #5B5EA6;
+      --primary-light: #7C7FCA;
+      --primary-gradient: linear-gradient(135deg, #5B5EA6 0%, #7C7FCA 50%, #9B9EE6 100%);
+      --primary-bg: #F0F0FF;
+      --success: #34C759;
+      --success-bg: #E8FFF0;
+      --warning: #FF9500;
+      --warning-bg: #FFF8E8;
+      --danger: #FF3B30;
+      --danger-bg: #FFE8E8;
+      --info: #007AFF;
+      --info-bg: #E8F4FF;
+      --text: #1a1a2e;
+      --text-secondary: #6B7280;
+      --text-light: #9CA3AF;
+      --bg: #F5F5FA;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --shadow: 0 2px 12px rgba(91,94,166,0.08);
+      --shadow-lg: 0 4px 24px rgba(91,94,166,0.12);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --tab-height: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+      /* admin green theme */
+      --admin-primary: #10B981;
+      --admin-gradient: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+      --admin-bg: #ECFDF5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* ========== Pages Container ========== */
+    .page {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      padding: 0 0 calc(var(--tab-height) + var(--safe-bottom)) 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .page.active { display: block; }
+    .page-inner { padding: 24px 20px 20px; }
+
+    .overlay-page {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--bg);
+      z-index: 100;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      animation: slideIn 0.3s ease;
+    }
+    .overlay-page.active { display: block; }
+    .overlay-inner { padding: 20px 20px 40px; }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ========== Typography ========== */
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .page-title.admin { color: var(--admin-primary); }
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    /* ========== Cards ========== */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    /* ========== Form Elements ========== */
+    .input-group { margin-bottom: 14px; }
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      color: var(--text);
+      background: #FAFAFE;
+      transition: all 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(91,94,166,0.1);
+    }
+    .input-field.admin-focus:focus {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+    }
+    .input-field::placeholder { color: var(--text-light); }
+
+    textarea.input-field {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    /* ========== Buttons ========== */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      -webkit-appearance: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary-gradient);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(91,94,166,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 16px rgba(91,94,166,0.4); }
+
+    .btn-admin {
+      background: var(--admin-gradient);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-sm {
+      display: inline-block;
+      width: auto;
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .btn-danger-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* ========== Home Page - Icon ========== */
+    .home-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .home-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: var(--primary-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .home-icon svg { width: 40px; height: 40px; }
+    .home-icon-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .home-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 20px;
+    }
+
+    /* ========== My Learning Page ========== */
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px;
+    }
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--primary-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .user-info h3 { font-size: 16px; font-weight: 600; }
+    .user-info p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .stat-item {
+      text-align: center;
+      padding: 16px 8px;
+    }
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+    }
+    .stat-icon.blue { background: var(--info-bg); color: var(--info); }
+    .stat-icon.green { background: var(--success-bg); color: var(--success); }
+    .stat-icon.orange { background: var(--warning-bg); color: var(--warning); }
+    .stat-value { font-size: 22px; font-weight: 700; color: var(--text); }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .record-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .record-item:last-child { border-bottom: none; }
+    .record-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .record-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .record-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+
+    /* ========== Admin Page ========== */
+    .admin-login-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px;
+    }
+    .admin-lock-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--admin-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .course-list-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .course-list-item:last-child { border-bottom: none; }
+    .course-list-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .course-list-info p { font-size: 12px; color: var(--text-secondary); }
+    .course-list-arrow {
+      color: var(--text-light);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Admin tabs */
+    .admin-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 20px;
+      background: #F3F4F6;
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .admin-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .admin-tab.active {
+      background: #fff;
+      color: var(--admin-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* Question item in form */
+    .question-item {
+      background: #F9FAFB;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .question-item .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .question-item .q-num {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--admin-primary);
+    }
+    .question-item .q-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .video-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      background: var(--admin-bg);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+    .video-status.has-video { color: var(--admin-primary); }
+    .video-status.no-video { color: var(--text-light); background: #F9FAFB; }
+
+    /* ========== Learning Page ========== */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      color: var(--primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px 0;
+      font-weight: 500;
+    }
+
+    .learning-header {
+      text-align: center;
+      margin: 16px 0 24px;
+    }
+    .learning-header h2 { font-size: 20px; font-weight: 700; }
+    .learning-header p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+    .step-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-num.done {
+      background: var(--success);
+    }
+
+    .video-container {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 12px;
+      aspect-ratio: 16/9;
+    }
+    .video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .video-placeholder {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #F3F4F6;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .checkin-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      background: var(--success-bg);
+      border-radius: 10px;
+      color: var(--success);
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    /* Exam styles */
+    .exam-question {
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .exam-question:last-child { border-bottom: none; }
+    .eq-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .eq-options { display: flex; flex-direction: column; gap: 8px; }
+    .eq-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .eq-option:active { transform: scale(0.98); }
+    .eq-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+    .eq-option.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .eq-option.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+    .eq-option-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .eq-option.selected .eq-option-letter {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .exam-result {
+      text-align: center;
+      padding: 24px;
+    }
+    .exam-result-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+    }
+    .exam-result-icon.pass { background: var(--success-bg); }
+    .exam-result-icon.fail { background: var(--danger-bg); }
+    .exam-result h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .exam-result p { font-size: 14px; color: var(--text-secondary); }
+    .exam-score { font-size: 32px; font-weight: 800; margin: 12px 0; }
+    .exam-score.pass { color: var(--success); }
+    .exam-score.fail { color: var(--danger); }
+
+    /* ========== Course Detail Page (Admin) ========== */
+    .qr-wrap {
+      text-align: center;
+      padding: 20px;
+    }
+    .qr-wrap img {
+      width: 200px;
+      height: 200px;
+      border-radius: 12px;
+    }
+    .qr-code-text {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .qr-code-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--admin-primary);
+      letter-spacing: 2px;
+    }
+
+    .progress-student {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .progress-student:last-child { border-bottom: none; }
+    .ps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ps-name { font-size: 15px; font-weight: 600; }
+    .ps-bar-wrap {
+      margin-top: 8px;
+      height: 6px;
+      background: #F3F4F6;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .ps-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+    .ps-bar.full { background: var(--success); }
+    .ps-bar.partial { background: var(--warning); }
+    .ps-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Student detail */
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { font-size: 14px; color: var(--text-secondary); }
+    .detail-value { font-size: 14px; font-weight: 600; }
+
+    /* ========== Bottom Tab Bar ========== */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--tab-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: #fff;
+      display: flex;
+      border-top: 1px solid var(--border);
+      z-index: 50;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-light);
+      font-size: 11px;
+      font-weight: 500;
+      transition: color 0.2s;
+      padding: 6px 0;
+    }
+    .tab-item.active { color: var(--primary); }
+    .tab-item.active.admin-active { color: var(--admin-primary); }
+    .tab-item svg { width: 24px; height: 24px; }
+
+    /* ========== Toast ========== */
+    .toast {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      padding: 10px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      max-width: 300px;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ========== Modal ========== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    /* ========== Utilities ========== */
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-20 { margin-top: 20px; }
+    .mb-12 { margin-bottom: 12px; }
+    .mb-16 { margin-bottom: 16px; }
+    .text-center { text-align: center; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .hidden { display: none !important; }
+    .gap-8 { gap: 8px; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 0; height: 0; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-state p { font-size: 14px; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- ==================== TAB PAGES ==================== -->
+
+  <!-- HOME PAGE -->
+  <div id="page-home" class="page active">
+    <div class="page-inner">
+      <h1 class="page-title">进入学习</h1>
+      <p class="page-subtitle">输入课程编号，开始学习打卡</p>
+
+      <div class="card">
+        <div class="home-icon-wrap">
+          <div class="home-icon">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 4L4 16L24 28L44 16L24 4Z" fill="#5B5EA6" opacity="0.2"/>
+              <path d="M24 4L4 16L24 28L44 16L24 4Z" stroke="#5B5EA6" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M10 20V32C10 32 16 38 24 38C32 38 38 32 38 32V20" stroke="#5B5EA6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M44 16V30" stroke="#5B5EA6" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="home-icon-text">开始学习</span>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="input-name" class="input-field" placeholder="请输入您的姓名" autocomplete="off">
+        </div>
+        <div class="input-group">
+          <input type="text" id="input-course-code" class="input-field" placeholder="请输入课程编号" autocomplete="off" style="text-transform:uppercase">
+        </div>
+        <button class="btn btn-primary mt-12" onclick="startLearning()">开始学习</button>
+      </div>
+
+      <p class="home-tip">提示：请向老师或管理员获取课程编号</p>
+    </div>
+  </div>
+
+  <!-- MY LEARNING PAGE -->
+  <div id="page-my" class="page">
+    <div class="page-inner">
+      <h1 class="page-title">我的学习</h1>
+      <p class="page-subtitle">查看您的学习记录</p>
+
+      <div class="card" style="padding:0">
+        <div class="user-card">
+          <div class="user-avatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B5EA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="user-info">
+            <h3 id="my-user-name">学习者</h3>
+            <p>继续学习，加油!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="input-group" style="margin-bottom:0">
+          <input type="text" id="input-search-name" class="input-field" placeholder="输入姓名查询学习记录" autocomplete="off">
+        </div>
+        <button class="btn btn-primary mt-12" onclick="searchMyRecords()" style="font-size:14px; padding:12px;">查询记录</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">学习统计</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+            </div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">学习课程</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <div class="stat-value" id="stat-completed">0</div>
+            <div class="stat-label">已完成</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-icon orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-value" id="stat-inprogress">0</div>
+            <div class="stat-label">进行中</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="my-records-list"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div id="page-admin" class="page">
+    <div class="page-inner" id="admin-content">
+      <!-- Will be rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ==================== OVERLAY PAGES ==================== -->
+
+  <!-- LEARNING PAGE -->
+  <div id="page-learning" class="overlay-page">
+    <div class="overlay-inner" id="learning-content">
+      <!-- Will be rendered by JS -->
+    </div>
+  </div>
+
+  <!-- COURSE DETAIL PAGE (Admin) -->
+  <div id="page-course-detail" class="overlay-page">
+    <div class="overlay-inner" id="course-detail-content">
+      <!-- Will be rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ==================== TAB BAR ==================== -->
+  <nav class="tab-bar" id="tab-bar">
+    <button class="tab-item active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab-item" data-tab="my" onclick="switchTab('my')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>我的</span>
+    </button>
+    <button class="tab-item" data-tab="admin" onclick="switchTab('admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>管理</span>
+    </button>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+// =============== State ===============
+const state = {
+  adminLoggedIn: false,
+  adminTab: 'create', // create | courses | progress
+  currentLearning: null, // { enrollment, course }
+  examAnswers: {},
+  examSubmitted: false
+};
+
+// =============== Utilities ===============
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg, duration = 2500) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+async function api(url, options = {}) {
+  try {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || '请求失败');
+    return data;
+  } catch (err) {
+    showToast(err.message);
+    throw err;
+  }
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  return dateStr.replace('T', ' ').slice(0, 19);
+}
+
+// =============== Tab Navigation ===============
+function switchTab(tab) {
+  // Close any overlay pages
+  document.querySelectorAll('.overlay-page').forEach(p => p.classList.remove('active'));
+
+  // Switch tab
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => {
+    t.classList.remove('active', 'admin-active');
+  });
+
+  $('page-' + tab).classList.add('active');
+  const tabBtn = document.querySelector(`.tab-item[data-tab="${tab}"]`);
+  tabBtn.classList.add('active');
+  if (tab === 'admin') tabBtn.classList.add('admin-active');
+
+  // Render page content
+  if (tab === 'admin') renderAdminPage();
+}
+
+// =============== URL Params (for QR code scan) ===============
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const courseCode = params.get('course');
+  if (courseCode) {
+    $('input-course-code').value = courseCode.toUpperCase();
+    // Clear the URL params
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+}
+
+// =============== HOME: Start Learning ===============
+async function startLearning() {
+  const name = $('input-name').value.trim();
+  const code = $('input-course-code').value.trim().toUpperCase();
+
+  if (!name) return showToast('请输入您的姓名');
+  if (!code) return showToast('请输入课程编号');
+
+  try {
+    const data = await api('/api/enroll', {
+      method: 'POST',
+      body: JSON.stringify({ course_code: code, student_name: name })
+    });
+
+    state.currentLearning = data;
+    state.examAnswers = {};
+    state.examSubmitted = false;
+    renderLearningPage();
+    $('page-learning').classList.add('active');
+  } catch (err) {
+    // Error already shown by api()
+  }
+}
+
+// =============== LEARNING PAGE ===============
+function renderLearningPage() {
+  const { enrollment, course } = state.currentLearning;
+  const hasVideo = course.video_url && course.video_url.trim();
+  const questions = course.questions || [];
+  const videoWatched = enrollment.video_watched;
+  const examDone = enrollment.exam_score !== null && enrollment.exam_score !== undefined;
+
+  let html = `
+    <button class="back-btn" onclick="closeLearning()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      返回
+    </button>
+
+    <div class="learning-header">
+      <h2>${course.title}</h2>
+      <p>${course.description || ''}</p>
+    </div>
+
+    <!-- Step 1: Sign In -->
+    <div class="step-card">
+      <div class="step-title">
+        <span class="step-num done">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        签到打卡
+      </div>
+      <div class="checkin-status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        已签到 - ${enrollment.student_name}${enrollment.signed_in_at ? ' (' + formatDate(enrollment.signed_in_at) + ')' : ''}
+      </div>
+    </div>
+
+    <!-- Step 2: Video -->
+    <div class="step-card">
+      <div class="step-title">
+        <span class="step-num ${videoWatched ? 'done' : ''}">
+          ${videoWatched ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '2'}
+        </span>
+        观看学习视频
+      </div>`;
+
+  if (hasVideo) {
+    html += `
+      <div class="video-container">
+        <video id="learning-video" controls playsinline preload="metadata"
+          poster="" src="${course.video_url}">
+          您的浏览器不支持视频播放
+        </video>
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+        ${course.video_name || '学习视频'} - 请完整观看视频
+      </p>`;
+    if (!videoWatched) {
+      html += `<button class="btn btn-primary" id="btn-mark-video" onclick="markVideoWatched()" style="font-size:14px; padding:12px;">
+        标记已观看完毕
+      </button>`;
+    } else {
+      html += `<div class="checkin-status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        视频已观看完成${enrollment.video_watched_at ? ' (' + formatDate(enrollment.video_watched_at) + ')' : ''}
+      </div>`;
+    }
+  } else {
+    html += `<div class="video-placeholder">本课程暂无视频</div>
+      <div class="checkin-status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        无需观看视频
+      </div>`;
+  }
+  html += `</div>`;
+
+  // Step 3: Exam
+  if (questions.length > 0) {
+    html += `
+    <div class="step-card">
+      <div class="step-title">
+        <span class="step-num ${examDone ? 'done' : ''}">
+          ${examDone ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>' : '3'}
+        </span>
+        完成考试（${questions.length}题，60分及格）
+      </div>`;
+
+    if (examDone) {
+      const passed = enrollment.exam_passed;
+      html += `
+        <div class="exam-result">
+          <div class="exam-result-icon ${passed ? 'pass' : 'fail'}">
+            ${passed ? '&#10004;' : '&#10008;'}
+          </div>
+          <h3>${passed ? '恭喜通过!' : '未通过'}</h3>
+          <div class="exam-score ${passed ? 'pass' : 'fail'}">${enrollment.exam_score}/${enrollment.exam_total}</div>
+          <p>${passed ? '您已完成本课程全部学习' : '请重新学习后再次参加考试'}</p>
+          ${enrollment.exam_completed_at ? '<p style="margin-top:8px; font-size:12px;">完成时间: ' + formatDate(enrollment.exam_completed_at) + '</p>' : ''}
+          ${!passed ? '<button class="btn btn-primary mt-16" onclick="retakeExam()">重新考试</button>' : ''}
+        </div>`;
+    } else {
+      html += `<div id="exam-questions">`;
+      questions.forEach((q, idx) => {
+        html += `
+          <div class="exam-question">
+            <div class="eq-title">${idx + 1}. ${q.content}</div>
+            <div class="eq-options">
+              ${['A', 'B', 'C', 'D'].map(letter => `
+                <div class="eq-option ${state.examAnswers[q.id] === letter ? 'selected' : ''}" 
+                     onclick="selectAnswer(${q.id}, '${letter}')">
+                  <span class="eq-option-letter">${letter}</span>
+                  <span>${q['option_' + letter.toLowerCase()]}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      });
+      html += `</div>
+        <button class="btn btn-primary mt-16" onclick="submitExam()">提交考试</button>`;
+    }
+    html += `</div>`;
+  }
+
+  // Completion status
+  if (enrollment.completed) {
+    html += `
+    <div class="step-card" style="background: var(--success-bg); border: 2px solid var(--success);">
+      <div style="text-align:center; padding:12px;">
+        <div style="font-size:40px; margin-bottom:8px;">&#127942;</div>
+        <h3 style="color: var(--success); font-size:18px;">恭喜！课程学习全部完成</h3>
+        <p style="color: var(--text-secondary); font-size:13px; margin-top:4px;">
+          完成时间: ${formatDate(enrollment.completed_at)}
+        </p>
+      </div>
+    </div>`;
+  }
+
+  $('learning-content').innerHTML = html;
+
+  // Setup video event listener
+  if (hasVideo && !videoWatched) {
+    const video = $('learning-video');
+    if (video) {
+      video.addEventListener('ended', () => {
+        markVideoWatched();
+      });
+    }
+  }
+}
+
+function closeLearning() {
+  $('page-learning').classList.remove('active');
+  state.currentLearning = null;
+}
+
+async function markVideoWatched() {
+  const { enrollment } = state.currentLearning;
+  try {
+    const data = await api(`/api/enrollments/${enrollment.id}/video-watched`, { method: 'POST' });
+    state.currentLearning.enrollment = data.enrollment;
+    renderLearningPage();
+    showToast('视频观看已完成!');
+  } catch (err) {}
+}
+
+function selectAnswer(questionId, answer) {
+  state.examAnswers[questionId] = answer;
+  renderLearningPage();
+}
+
+async function submitExam() {
+  const { enrollment, course } = state.currentLearning;
+  const questions = course.questions || [];
+
+  // Check all answered
+  for (const q of questions) {
+    if (!state.examAnswers[q.id]) {
+      showToast('请完成所有题目后再提交');
+      return;
+    }
+  }
+
+  try {
+    const data = await api(`/api/enrollments/${enrollment.id}/submit-exam`, {
+      method: 'POST',
+      body: JSON.stringify({ answers: state.examAnswers })
+    });
+
+    state.currentLearning.enrollment = data.enrollment;
+    state.examSubmitted = true;
+    renderLearningPage();
+
+    if (data.passed) {
+      showToast('考试通过！');
+    } else {
+      showToast(`考试未通过 (${data.score}/${data.total})，请重新学习`);
+    }
+  } catch (err) {}
+}
+
+function retakeExam() {
+  state.examAnswers = {};
+  state.examSubmitted = false;
+  // Reset exam data on enrollment locally
+  state.currentLearning.enrollment.exam_score = null;
+  state.currentLearning.enrollment.exam_total = null;
+  state.currentLearning.enrollment.exam_passed = 0;
+  state.currentLearning.enrollment.exam_completed_at = null;
+  renderLearningPage();
+}
+
+// =============== MY LEARNING ===============
+async function searchMyRecords() {
+  const name = $('input-search-name').value.trim();
+  if (!name) return showToast('请输入姓名');
+
+  try {
+    const data = await api(`/api/students/records?name=${encodeURIComponent(name)}`);
+    $('my-user-name').textContent = name;
+    $('stat-total').textContent = data.stats.total;
+    $('stat-completed').textContent = data.stats.completed;
+    $('stat-inprogress').textContent = data.stats.inProgress;
+
+    renderMyRecords(data.records);
+  } catch (err) {}
+}
+
+function renderMyRecords(records) {
+  const container = $('my-records-list');
+  if (!records || records.length === 0) {
+    container.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>
+          <p>暂无学习记录</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  let html = '<div class="card"><div class="card-header">学习记录</div>';
+  for (const r of records) {
+    const statusBadge = r.completed
+      ? '<span class="record-badge badge-success">已完成</span>'
+      : '<span class="record-badge badge-warning">进行中</span>';
+
+    html += `
+      <div class="record-item">
+        <div class="flex-between">
+          <div class="record-title">${r.course_title}</div>
+          ${statusBadge}
+        </div>
+        <div class="record-meta">
+          <span>签到: ${r.signed_in ? '&#10004;' : '-'}</span>
+          <span>视频: ${r.video_watched ? '&#10004;' : '-'}</span>
+          <span>考试: ${r.exam_score !== null ? r.exam_score + '/' + r.exam_total : '-'}</span>
+          ${r.completed_at ? '<span>完成: ' + formatDate(r.completed_at) + '</span>' : ''}
+        </div>
+      </div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// =============== ADMIN PAGE ===============
+function renderAdminPage() {
+  const container = $('admin-content');
+
+  if (!state.adminLoggedIn) {
+    container.innerHTML = `
+      <h1 class="page-title admin">管理后台</h1>
+      <p class="page-subtitle">请输入管理员密码</p>
+      <div class="admin-login-wrap">
+        <div class="admin-lock-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div class="input-group" style="width:100%">
+          <input type="password" id="admin-password" class="input-field admin-focus" 
+            placeholder="请输入管理员密码" onkeypress="if(event.key==='Enter')adminLogin()">
+        </div>
+        <button class="btn btn-admin mt-12" onclick="adminLogin()">进入管理</button>
+      </div>`;
+    return;
+  }
+
+  // Logged in admin view
+  let html = `
+    <h1 class="page-title admin">管理后台</h1>
+    <p class="page-subtitle">创建课程、上传视频、添加题目</p>
+
+    <div class="admin-tabs">
+      <button class="admin-tab ${state.adminTab === 'create' ? 'active' : ''}" onclick="switchAdminTab('create')">创建课程</button>
+      <button class="admin-tab ${state.adminTab === 'courses' ? 'active' : ''}" onclick="switchAdminTab('courses')">课程列表</button>
+      <button class="admin-tab ${state.adminTab === 'progress' ? 'active' : ''}" onclick="switchAdminTab('progress')">学习进度</button>
+    </div>
+
+    <div id="admin-tab-content"></div>
+  `;
+  container.innerHTML = html;
+
+  if (state.adminTab === 'create') renderAdminCreate();
+  else if (state.adminTab === 'courses') renderAdminCourses();
+  else if (state.adminTab === 'progress') renderAdminProgress();
+}
+
+async function adminLogin() {
+  const pw = $('admin-password').value;
+  if (!pw) return showToast('请输入密码');
+
+  try {
+    const data = await api('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ password: pw })
+    });
+    if (data.success) {
+      state.adminLoggedIn = true;
+      renderAdminPage();
+    } else {
+      showToast(data.message || '密码错误');
+    }
+  } catch (err) {}
+}
+
+function switchAdminTab(tab) {
+  state.adminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.admin-tab:nth-child(${tab === 'create' ? 1 : tab === 'courses' ? 2 : 3})`).classList.add('active');
+
+  if (tab === 'create') renderAdminCreate();
+  else if (tab === 'courses') renderAdminCourses();
+  else if (tab === 'progress') renderAdminProgress();
+}
+
+// Admin: Create Course
+let courseQuestions = [];
+
+function renderAdminCreate() {
+  let html = `
+    <div class="card">
+      <div class="card-header">基本信息</div>
+      <div class="input-group">
+        <input type="text" id="course-title" class="input-field admin-focus" placeholder="课程标题">
+      </div>
+      <div class="input-group">
+        <textarea id="course-desc" class="input-field admin-focus" placeholder="课程描述" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">学习视频</div>
+      <div class="input-group">
+        <label>视频链接（B站、腾讯视频等外部链接）</label>
+        <input type="text" id="course-video-url" class="input-field admin-focus" placeholder="请粘贴视频URL地址">
+      </div>
+      <div class="input-group">
+        <input type="text" id="course-video-name" class="input-field admin-focus" placeholder="视频名称（可选）">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb-16">
+        <div class="card-header" style="margin-bottom:0">考试题目 (${courseQuestions.length})</div>
+        <button class="btn btn-sm btn-admin" onclick="addQuestion()">添加题目</button>
+      </div>
+      <div id="questions-list">
+        ${renderQuestionsList()}
+      </div>
+    </div>
+
+    <button class="btn btn-admin" onclick="createCourse()">创建课程</button>
+  `;
+  $('admin-tab-content').innerHTML = html;
+}
+
+function renderQuestionsList() {
+  if (courseQuestions.length === 0) {
+    return '<div class="empty-state" style="padding:20px"><p>暂未添加题目</p></div>';
+  }
+
+  return courseQuestions.map((q, i) => `
+    <div class="question-item">
+      <div class="q-header">
+        <span class="q-num">${i + 1}. 题目</span>
+        <button class="btn-danger-sm" onclick="removeQuestion(${i})">&#10005;</button>
+      </div>
+      <div class="q-text">${q.content}</div>
+      <div class="q-text" style="margin-top:4px">正确答案: 选项${q.correct_answer}</div>
+    </div>
+  `).join('');
+}
+
+function addQuestion() {
+  // Show a modal/form for adding question
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay active';
+  modal.id = 'question-modal';
+  modal.innerHTML = `
+    <div class="modal-content">
+      <h3 style="margin-bottom:16px; color:var(--admin-primary)">添加考试题目</h3>
+      <div class="input-group">
+        <label>题目内容</label>
+        <textarea id="q-content" class="input-field admin-focus" placeholder="输入题目" rows="2"></textarea>
+      </div>
+      <div class="input-group">
+        <label>选项A</label>
+        <input type="text" id="q-opt-a" class="input-field admin-focus" placeholder="选项A">
+      </div>
+      <div class="input-group">
+        <label>选项B</label>
+        <input type="text" id="q-opt-b" class="input-field admin-focus" placeholder="选项B">
+      </div>
+      <div class="input-group">
+        <label>选项C</label>
+        <input type="text" id="q-opt-c" class="input-field admin-focus" placeholder="选项C">
+      </div>
+      <div class="input-group">
+        <label>选项D</label>
+        <input type="text" id="q-opt-d" class="input-field admin-focus" placeholder="选项D">
+      </div>
+      <div class="input-group">
+        <label>正确答案</label>
+        <select id="q-answer" class="input-field admin-focus">
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="C">C</option>
+          <option value="D">D</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px">
+        <button class="btn btn-admin" style="flex:1" onclick="confirmAddQuestion()">确认添加</button>
+        <button class="btn btn-outline" style="flex:1; color:var(--admin-primary); border-color:var(--admin-primary)" onclick="closeQuestionModal()">取消</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function confirmAddQuestion() {
+  const content = $('q-content').value.trim();
+  const a = $('q-opt-a').value.trim();
+  const b = $('q-opt-b').value.trim();
+  const c = $('q-opt-c').value.trim();
+  const d = $('q-opt-d').value.trim();
+  const answer = $('q-answer').value;
+
+  if (!content || !a || !b || !c || !d) {
+    showToast('请填写完整的题目信息');
+    return;
+  }
+
+  courseQuestions.push({
+    content,
+    option_a: a,
+    option_b: b,
+    option_c: c,
+    option_d: d,
+    correct_answer: answer
+  });
+
+  closeQuestionModal();
+  renderAdminCreate();
+}
+
+function closeQuestionModal() {
+  const modal = $('question-modal');
+  if (modal) modal.remove();
+}
+
+function removeQuestion(index) {
+  courseQuestions.splice(index, 1);
+  renderAdminCreate();
+}
+
+async function createCourse() {
+  const title = $('course-title').value.trim();
+  const description = $('course-desc').value.trim();
+  const video_url = $('course-video-url').value.trim();
+  const video_name = $('course-video-name').value.trim();
+
+  if (!title) return showToast('请输入课程标题');
+
+  try {
+    const data = await api('/api/courses', {
+      method: 'POST',
+      body: JSON.stringify({
+        title,
+        description,
+        video_url,
+        video_name,
+        questions: courseQuestions
+      })
+    });
+
+    if (data.success) {
+      showToast('课程创建成功!');
+      courseQuestions = [];
+      state.adminTab = 'courses';
+      renderAdminPage();
+    }
+  } catch (err) {}
+}
+
+// Admin: Course List
+async function renderAdminCourses() {
+  $('admin-tab-content').innerHTML = '<div class="text-center" style="padding:40px"><p>加载中...</p></div>';
+
+  try {
+    const courses = await api('/api/courses');
+    if (courses.length === 0) {
+      $('admin-tab-content').innerHTML = `
+        <div class="card">
+          <div class="empty-state">
+            <p>暂无课程，请先创建课程</p>
+          </div>
+        </div>`;
+      return;
+    }
+
+    let html = '<div class="card">';
+    for (const c of courses) {
+      html += `
+        <div class="course-list-item" onclick="openCourseDetail(${c.id})">
+          <div class="course-list-info">
+            <h4>${c.title}</h4>
+            <p>编号: ${c.code} | ${c.question_count}题 | ${c.student_count}人学习</p>
+          </div>
+          <span class="course-list-arrow">&rsaquo;</span>
+        </div>`;
+    }
+    html += '</div>';
+    $('admin-tab-content').innerHTML = html;
+  } catch (err) {
+    $('admin-tab-content').innerHTML = '<div class="text-center" style="padding:40px"><p>加载失败</p></div>';
+  }
+}
+
+// Admin: Progress Overview
+async function renderAdminProgress() {
+  $('admin-tab-content').innerHTML = '<div class="text-center" style="padding:40px"><p>加载中...</p></div>';
+
+  try {
+    const courses = await api('/api/courses');
+    if (courses.length === 0) {
+      $('admin-tab-content').innerHTML = `
+        <div class="card">
+          <div class="empty-state"><p>暂无课程数据</p></div>
+        </div>`;
+      return;
+    }
+
+    let html = '';
+    for (const c of courses) {
+      const progress = await api(`/api/courses/${c.id}/progress`);
+      html += `
+        <div class="card">
+          <div class="flex-between mb-12">
+            <div class="card-header" style="margin-bottom:0">${c.title}</div>
+            <span class="record-badge badge-info">${progress.summary.allCompleted}/${progress.summary.total} 完成</span>
+          </div>`;
+
+      if (progress.enrollments.length === 0) {
+        html += '<div class="empty-state" style="padding:20px"><p>暂无学员</p></div>';
+      } else {
+        for (const e of progress.enrollments) {
+          const steps = [e.signed_in, e.video_watched, e.exam_passed].filter(Boolean).length;
+          const pct = Math.round(steps / 3 * 100);
+          html += `
+            <div class="progress-student" onclick="openStudentDetail(${c.id}, ${e.id})">
+              <div class="ps-header">
+                <span class="ps-name">${e.student_name}</span>
+                <span class="record-badge ${e.completed ? 'badge-success' : 'badge-warning'}">${e.completed ? '已完成' : pct + '%'}</span>
+              </div>
+              <div class="ps-bar-wrap">
+                <div class="ps-bar ${e.completed ? 'full' : 'partial'}" style="width:${pct}%"></div>
+              </div>
+              <div class="ps-meta">
+                <span>签到: ${e.signed_in ? '&#10004;' : '&#10008;'}</span>
+                <span>视频: ${e.video_watched ? '&#10004;' : '&#10008;'}</span>
+                <span>考试: ${e.exam_score !== null ? e.exam_score + '/' + e.exam_total + (e.exam_passed ? ' &#10004;' : ' &#10008;') : '未参加'}</span>
+                ${e.completed_at ? '<span>完成: ' + formatDate(e.completed_at) + '</span>' : ''}
+              </div>
+            </div>`;
+        }
+      }
+      html += '</div>';
+    }
+
+    $('admin-tab-content').innerHTML = html;
+  } catch (err) {
+    $('admin-tab-content').innerHTML = '<div class="text-center" style="padding:40px"><p>加载失败</p></div>';
+  }
+}
+
+// =============== COURSE DETAIL PAGE ===============
+async function openCourseDetail(courseId) {
+  const container = $('course-detail-content');
+  container.innerHTML = '<div class="overlay-inner"><p>加载中...</p></div>';
+  $('page-course-detail').classList.add('active');
+
+  try {
+    const course = await api(`/api/courses/${courseId}`);
+    const qrData = await api(`/api/courses/${courseId}/qrcode`);
+    const progress = await api(`/api/courses/${courseId}/progress`);
+
+    let html = `
+      <button class="back-btn" onclick="closeCourseDetail()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        返回
+      </button>
+
+      <div style="margin:16px 0 8px"><h2 style="font-size:20px; font-weight:700; color:var(--admin-primary)">${course.title}</h2></div>
+      ${course.description ? '<p style="color:var(--text-secondary); font-size:14px; margin-bottom:20px">' + course.description + '</p>' : ''}
+
+      <div class="card">
+        <div class="card-header">课程二维码</div>
+        <div class="qr-wrap">
+          <img src="${qrData.qrcode}" alt="课程二维码">
+          <div class="qr-code-text">课程编号</div>
+          <div class="qr-code-value">${course.code}</div>
+          <p style="font-size:12px; color:var(--text-light); margin-top:8px">学员微信扫码或输入编号即可进入学习</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">课程信息</div>
+        <div class="detail-row">
+          <span class="detail-label">视频</span>
+          <span class="detail-value">${course.video_name || (course.video_url ? '已设置' : '未设置')}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">考试题目</span>
+          <span class="detail-value">${course.questions ? course.questions.length : 0} 题</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">学员人数</span>
+          <span class="detail-value">${progress.summary.total} 人</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">完成人数</span>
+          <span class="detail-value">${progress.summary.allCompleted} 人</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">学员进度 (${progress.enrollments.length}人)</div>`;
+
+    if (progress.enrollments.length === 0) {
+      html += '<div class="empty-state" style="padding:20px"><p>暂无学员报名</p></div>';
+    } else {
+      for (const e of progress.enrollments) {
+        const steps = [e.signed_in, e.video_watched, e.exam_passed].filter(Boolean).length;
+        const pct = Math.round(steps / 3 * 100);
+        html += `
+          <div class="progress-student" onclick="openStudentDetailOverlay(${JSON.stringify(e).replace(/"/g, '&quot;')}, '${course.title}')">
+            <div class="ps-header">
+              <span class="ps-name">${e.student_name}</span>
+              <span class="record-badge ${e.completed ? 'badge-success' : 'badge-warning'}">${e.completed ? '已完成' : pct + '%'}</span>
+            </div>
+            <div class="ps-bar-wrap">
+              <div class="ps-bar ${e.completed ? 'full' : 'partial'}" style="width:${pct}%"></div>
+            </div>
+            <div class="ps-meta">
+              <span>签到: ${e.signed_in ? '&#10004;' : '&#10008;'}</span>
+              <span>视频: ${e.video_watched ? '&#10004;' : '&#10008;'}</span>
+              <span>考试: ${e.exam_score !== null ? e.exam_score + '/' + e.exam_total : '未参加'}</span>
+            </div>
+          </div>`;
+      }
+    }
+
+    html += `</div>
+      <button class="btn" style="background:var(--danger-bg); color:var(--danger); margin-top:8px" 
+        onclick="if(confirm('确定删除此课程？'))deleteCourse(${courseId})">删除课程</button>
+    `;
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<p>加载失败</p>';
+  }
+}
+
+function closeCourseDetail() {
+  $('page-course-detail').classList.remove('active');
+  // Refresh course list
+  if (state.adminTab === 'courses') renderAdminCourses();
+  if (state.adminTab === 'progress') renderAdminProgress();
+}
+
+function openStudentDetailOverlay(enrollment, courseTitle) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay active';
+  modal.id = 'student-detail-modal';
+
+  const e = typeof enrollment === 'string' ? JSON.parse(enrollment) : enrollment;
+
+  modal.innerHTML = `
+    <div class="modal-content">
+      <div class="flex-between mb-16">
+        <h3 style="color:var(--admin-primary)">学员学习详情</h3>
+        <button class="btn-danger-sm" onclick="$('student-detail-modal').remove()" style="background:var(--border)">&#10005;</button>
+      </div>
+
+      <div style="text-align:center; margin-bottom:16px">
+        <div class="user-avatar" style="margin:0 auto 8px; width:56px; height:56px">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#5B5EA6" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h3>${e.student_name}</h3>
+        <span class="record-badge ${e.completed ? 'badge-success' : 'badge-warning'}" style="margin-top:4px; display:inline-block">${e.completed ? '已完成' : '进行中'}</span>
+      </div>
+
+      <div style="font-size:13px; color:var(--text-secondary); margin-bottom:12px">课程: ${courseTitle}</div>
+
+      <div class="detail-row">
+        <span class="detail-label">签到状态</span>
+        <span class="detail-value" style="color:${e.signed_in ? 'var(--success)' : 'var(--text-light)'}">
+          ${e.signed_in ? '已签到' : '未签到'}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">签到时间</span>
+        <span class="detail-value">${formatDate(e.signed_in_at)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">视频观看</span>
+        <span class="detail-value" style="color:${e.video_watched ? 'var(--success)' : 'var(--text-light)'}">
+          ${e.video_watched ? '已完成' : '未完成'}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">视频完成时间</span>
+        <span class="detail-value">${formatDate(e.video_watched_at)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">考试成绩</span>
+        <span class="detail-value">${e.exam_score !== null ? e.exam_score + '/' + e.exam_total : '未参加'}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">考试结果</span>
+        <span class="detail-value" style="color:${e.exam_passed ? 'var(--success)' : e.exam_score !== null ? 'var(--danger)' : 'var(--text-light)'}">
+          ${e.exam_passed ? '通过' : e.exam_score !== null ? '未通过' : '-'}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">考试时间</span>
+        <span class="detail-value">${formatDate(e.exam_completed_at)}</span>
+      </div>
+      <div class="detail-row" style="border-bottom:none">
+        <span class="detail-label" style="font-weight:600; color:var(--text)">学习完成时间</span>
+        <span class="detail-value" style="color:${e.completed ? 'var(--success)' : 'var(--text-light)'}">
+          ${e.completed ? formatDate(e.completed_at) : '未完成'}
+        </span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  modal.addEventListener('click', (ev) => {
+    if (ev.target === modal) modal.remove();
+  });
+}
+
+async function deleteCourse(courseId) {
+  try {
+    await api(`/api/courses/${courseId}`, { method: 'DELETE' });
+    showToast('课程已删除');
+    closeCourseDetail();
+  } catch (err) {}
+}
+
+async function openStudentDetail(courseId, enrollmentId) {
+  try {
+    const progress = await api(`/api/courses/${courseId}/progress`);
+    const course = progress.course;
+    const enrollment = progress.enrollments.find(e => e.id === enrollmentId);
+    if (enrollment) {
+      openStudentDetailOverlay(enrollment, course.title);
+    }
+  } catch (err) {}
+}
+
+// =============== INIT ===============
+window.addEventListener('DOMContentLoaded', () => {
+  checkUrlParams();
+  renderAdminPage();
+});
+</script>
+</body>
+</html>
