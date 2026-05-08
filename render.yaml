@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: learning-checkin
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ADMIN_PASSWORD
+        value: admin888
+      - key: DB_DIR
+        value: /data
+    disk:
+      name: learning-data
+      mountPath: /data
+      sizeGB: 1
